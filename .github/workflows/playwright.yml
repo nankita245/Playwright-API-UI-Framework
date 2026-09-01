@@ -79,7 +79,11 @@ jobs:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           USERNAME: ${{ secrets.QA_USERNAME  }}
           PASSWORD: ${{ secrets.QA_PASSWORD }}
-        run: npx playwright test
+
+        run: |
+          echo "QA_USERNAME exists: ${{ secrets.QA_USERNAME != '' }}"
+          echo "QA_PASSWORD exists: ${{ secrets.QA_PASSWORD != '' }}"
+          npx playwright test
 
       # ---------------------------------------------
       # Generate Allure report
