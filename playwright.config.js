@@ -22,7 +22,8 @@ export default defineConfig({
     //actionTimeout: 10000,         // max time for each action
      
 
-     baseURL: 'https://www.saucedemo.com'
+     //baseURL: 'https://www.saucedemo.com'
+     baseURL: process.env.BASE_URL
   },
   projects: [
   {
