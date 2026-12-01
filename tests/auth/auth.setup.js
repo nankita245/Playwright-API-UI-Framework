@@ -1,22 +1,43 @@
+
+// tests/auth/auth.setup.js
+
 import { test as setup, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+
+const authFile = 'playwright/.auth/user.json';
 
 setup('authenticate', async ({ page }) => {
 
-  await page.goto('/')
-  //await page.goto('https://www.saucedemo.com/');
+  // Read credentials from environment variables
+  const username = process.env.QA_USERNAME;
+  const password = process.env.QA_PASSWORD;
 
-  await page.getByPlaceholder('Username').fill(process.env.QA_USERNAME);
+  // Validate credentials
+  if (!username || !password) {
+    throw new Error(
+      'QA_USERNAME or QA_PASSWORD is missing. Check your .env file or GitHub Secrets.'
+    );
+  }
 
-  await page.getByPlaceholder('Password').fill(process.env.QA_PASSWORD);
-  
-  //await page.getByPlaceholder('Username').fill('standard_user');
-  //await page.getByPlaceholder('Password').fill('secret_sauce');
+  // Create authentication directory if it doesn't exist
+  await mkdir('playwright/.auth', { recursive: true });
 
+  // Navigate using baseURL from Playwright config
+  await page.goto('/');
+
+  // Enter credentials
+  await page.getByPlaceholder('Username').fill(username);
+  await page.getByPlaceholder('Password').fill(password);
+
+  // Login
   await page.getByRole('button', { name: 'Login' }).click();
 
+  // Verify successful authentication
   await expect(page).toHaveURL(/inventory/);
 
+  // Save authentication state
   await page.context().storageState({
-    path: 'playwright/.auth/user.json'
+    path: authFile
   });
+
 });

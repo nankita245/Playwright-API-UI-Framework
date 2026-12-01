@@ -1,54 +1,146 @@
+
 // playwright.config.js
-import { defineConfig, devices } from '@playwright/test';
+
+import 'dotenv/config';
+
+import {
+  defineConfig,
+  devices,
+} from '@playwright/test';
+
+// ---------------------------------------------
+// Environment Configuration
+// ---------------------------------------------
+
+const BASE_URL = process.env.BASE_URL;
+
+const isCI = !!process.env.CI;
+
+// Validate environment configuration
+if (!BASE_URL) {
+  throw new Error(
+    'BASE_URL is missing. Configure it in your local .env file or GitHub Environment Variables.'
+  );
+}
+
+// ---------------------------------------------
+// Playwright Configuration
+// ---------------------------------------------
 
 export default defineConfig({
-  testDir: './tests',            // folder containing your test files
-  timeout: 60 * 1000,             // max time per test in milliseconds
+
+  // Test directory
+  testDir: './tests',
+
+  // Run independent tests in parallel
+  fullyParallel: true,
+
+  // Prevent accidental test.only() commits in CI
+  forbidOnly: isCI,
+
+  // Retry failed tests only in CI
+  retries: isCI ? 1 : 0,
+
+  // Control parallel execution
+  workers: isCI ? 2 : undefined,
+
+  // Test execution timeout
+  timeout: 60 * 1000,
+
+  // Assertion timeout
   expect: {
-    timeout: 5000,                // max time for expect conditions
+    timeout: 5000,
   },
-  // reporter: HTML, // reporters: console list + HTML report
+
+  // Directory for test output
+  outputDir: 'test-results',
+
+  // ---------------------------------------------
+  // Reporters
+  // ---------------------------------------------
+
   reporter: [
-    ['html', { open: 'always', outputFolder: 'playwright-report' }],
-    ['json', { outputFile: 'test-results/results.json' }],
     ['list'],
-    ['allure-playwright']
+
+    ['html', {
+      open: isCI ? 'never' : 'on-failure',
+      outputFolder: 'playwright-report',
+    }],
+
+    ['json', {
+      outputFile: 'test-results/results.json',
+    }],
+
+    ['allure-playwright'],
   ],
+
+  // ---------------------------------------------
+  // Shared Test Configuration
+  // ---------------------------------------------
+
   use: {
-    //headless: !process.env.CI, //for CI runs, set headless to true
-    headless: true,              // change to true for CI runs
-    screenshot: 'on',
-    trace : 'retain-on-failure', // record trace on test failure
-    //actionTimeout: 10000,         // max time for each action
-     
 
-     //baseURL: 'https://www.saucedemo.com'
-     baseURL: process.env.BASE_URL
+    // Environment-specific application URL
+    baseURL: BASE_URL,
+
+    // Local: Headed browser
+    // CI: Headless browser
+    headless: isCI,
+
+    // Browser execution settings
+    actionTimeout: 15 * 1000,
+    navigationTimeout: 30 * 1000,
+
+    // Capture screenshots only on failure
+    screenshot: 'only-on-failure',
+
+    // Record video only when tests fail
+    video: 'retain-on-failure',
+
+    // Capture trace on failure
+    trace: 'retain-on-failure',
+
   },
+
+  // ---------------------------------------------
+  // Browser Projects
+  // ---------------------------------------------
+
   projects: [
-  {
-    name: 'setup',
-    testMatch: /.*\.setup\.js/,
-  },
 
-  {
-    name: 'chromium',
-    use: {
-      ...devices['Desktop Chrome'],
-      storageState: 'playwright/.auth/user.json',
+    // Authentication Setup
+    {
+      name: 'setup',
+
+      testMatch: /.*\.setup\.js/,
     },
 
-    dependencies: ['setup'],
-  },
+    // Chromium Tests
+    {
+      name: 'chromium',
 
-  {
-  name: 'webkit',
-  use: {
-    ...devices['Desktop Safari'],
-    storageState: 'playwright/.auth/user.json',
-  },
-  dependencies: ['setup'],
-},
-],
+      use: {
+        ...devices['Desktop Chrome'],
+
+        storageState: 'playwright/.auth/user.json',
+      },
+
+      dependencies: ['setup'],
+    },
+
+    // WebKit Tests
+    {
+      name: 'webkit',
+
+      use: {
+        ...devices['Desktop Safari'],
+
+        storageState: 'playwright/.auth/user.json',
+      },
+
+      dependencies: ['setup'],
+    },
+
+  ],
 
 });
