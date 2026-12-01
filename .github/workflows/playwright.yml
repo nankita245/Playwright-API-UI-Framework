@@ -1,3 +1,4 @@
+
 name: Playwright Tests
 
 on:
@@ -34,7 +35,7 @@ on:
         default: smoke
 
   schedule:
-    - cron: "30 1 * * *" # Daily at 07:00 AM IST     
+    - cron: "30 1 * * *" # Daily at 07:00 AM IST
 
 permissions:
   contents: read
@@ -87,19 +88,35 @@ jobs:
           npx allure --version
 
       # ---------------------------------------------
-      # Run Playwright tests
+      # Run tagged Playwright tests
       # ---------------------------------------------
       - name: Run Playwright Tests
         env:
           BASE_URL: ${{ vars.BASE_URL }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
-          QA_USERNAME: ${{ secrets.QA_USERNAME  }}
+          QA_USERNAME: ${{ secrets.QA_USERNAME }}
           QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+          TEST_SUITE: ${{ inputs.suite || 'smoke' }}
 
         run: |
           echo "QA_USERNAME exists: ${{ secrets.QA_USERNAME != '' }}"
           echo "QA_PASSWORD exists: ${{ secrets.QA_PASSWORD != '' }}"
-          npx playwright test
+
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            npx playwright test --grep "@sanity"
+
+          elif [ "$TEST_SUITE" = "all" ]; then
+            npx playwright test
+
+          elif [ "$TEST_SUITE" = "web" ]; then
+            npx playwright test --grep "@web"
+
+          elif [ "$TEST_SUITE" = "api" ]; then
+            npx playwright test --grep "@api"
+
+          else
+            npx playwright test --grep="@$TEST_SUITE"
+          fi
 
       # ---------------------------------------------
       # Generate Allure report
@@ -109,7 +126,12 @@ jobs:
         if: always()
         run: |
           rm -rf allure-report
-          npx allure generate --output allure-report allure-results
+
+          if [ -d allure-results ] && [ "$(find allure-results -type f | wc -l)" -gt 0 ]; then
+            npx allure generate --output allure-report allure-results
+          else
+            echo "No Allure results found. Skipping report generation."
+          fi
 
       # ---------------------------------------------
       # Upload Allure report as artifact
@@ -146,17 +168,18 @@ jobs:
           if-no-files-found: warn
 
       # ---------------------------------------------
-      # Prepare GitHub Pages
+      # Prepare GitHub Pages (main branch only)
       # ---------------------------------------------
       - name: Setup GitHub Pages
-        if: always()
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
 
       # ---------------------------------------------
       # Upload Allure report for GitHub Pages
+      # Main branch only
       # ---------------------------------------------
       - name: Upload Pages Artifact
-        if: always()
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: allure-report/
@@ -165,7 +188,7 @@ jobs:
   # Deploy Allure report to GitHub Pages
   # =================================================
   deploy:
-    if: always()
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
 
     runs-on: ubuntu-latest
@@ -179,7 +202,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

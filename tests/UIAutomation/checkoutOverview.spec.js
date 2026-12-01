@@ -7,7 +7,7 @@ import { checkoutPageData } from "../../test-data/sauceDemo/checkoutPageTestData
 import { checkoutOverviewData } from '../../test-data/sauceDemo/checkoutOverviewTestData.js'
 
 
-test.beforeEach('Navigate to checkout Overview',async({page,loginPage,productsPage,customerInformation,yourCartPage})=>
+test.beforeEach('@sanity Navigate to checkout Overview',async({page,loginPage,productsPage,customerInformation,yourCartPage})=>
 {
   await page.goto('/inventory.html')
   await productsPage.addProductsToCart(productsPageData.totalProductToAdd.totalToCart)
@@ -31,7 +31,7 @@ test('@WebTest Verify number of products added to cart and on Overview Page are 
  
 })
 
-test('@WebTest Verify Item Total equals to total sum of all products prices',async ({ checkoutOverviewPage }) =>
+test('@smoke @regression @web Verify Item Total equals to total sum of all products prices',async ({ checkoutOverviewPage }) =>
 {
     // Calculate total of Prices of all products
     const productsPrices = await checkoutOverviewPage.getProductsPrices()

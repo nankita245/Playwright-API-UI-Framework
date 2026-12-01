@@ -4,13 +4,17 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "regression": "npx playwright test",
-    "webTest": "npx playwright test --grep @WebTest",
-    "apiTest": "npx playwright test --grep @APItest",
+    "smoke": "npx playwright test --grep @smoke",
+    "sanity": "npx playwright test --grep @sanity",
+    "regression": "npx playwright test --grep @regression",
+    "webTest": "npx playwright test --grep @web",
+    "apiTest": "npx playwright test --grep @api",
+    "allTests": "npx playwright test",
     "allureGenerate": "rm -rf allure-report && allure generate allure-results --output allure-report",
     "allureOpen": "allure open ./allure-report",
     "safariTest": "npx playwright test --project=webkit",
-    "chromiumTest": "npx playwright test --project=chromium"
+    "chromiumTest": "npx playwright test --project=chromium",
+    "firefoxTest": "npx playwright test --project=firefox"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +32,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "luxon": "^3.7.2"
   }
 }

@@ -1,15 +1,23 @@
 
-# Playwright
+# Dependencies
 node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
-allure-results
-allure-report
-playwright-report
-test-results
-.DS_Store
-.DS_Store
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Playwright reports and test results
+test-results/
+playwright-report/
+blob-report/
+
+# Playwright authentication and cache
+playwright/.auth/
+playwright/.cache/
+
+# Allure reports
+allure-results/
+allure-report/
+
+# OS files
 .DS_Store
