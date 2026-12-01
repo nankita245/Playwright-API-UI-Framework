@@ -1,5 +1,5 @@
 
-name: Playwright Tests
+name: TestWorkflow
 
 on:
   push:
@@ -44,7 +44,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     environment: ${{ inputs.environment || 'dev' }}
 
