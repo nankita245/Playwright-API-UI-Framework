@@ -130,26 +130,27 @@ jobs:
           if-no-files-found: warn
 
       # ---------------------------------------------
-      # Prepare GitHub Pages
+     # Prepare GitHub Pages (main branch only)
       # ---------------------------------------------
       - name: Setup GitHub Pages
-        if: always()
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
 
       # ---------------------------------------------
-      # Upload Allure report for GitHub Pages
+      # Upload Allure report for GitHub Pages (main branch only)
       # ---------------------------------------------
       - name: Upload Pages Artifact
-        if: always()
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: allure-report/
+
 
   # =================================================
   # Deploy Allure report to GitHub Pages
   # =================================================
   deploy:
-    if: always()
+  if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
 
     runs-on: ubuntu-latest
