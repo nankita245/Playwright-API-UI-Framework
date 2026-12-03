@@ -189,7 +189,7 @@ jobs:
   # Deploy Allure report to GitHub Pages
   # =================================================
   deploy:
-    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
 
     runs-on: ubuntu-latest
