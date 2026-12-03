@@ -99,10 +99,6 @@ jobs:
           QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
           TEST_SUITE: ${{ inputs.suite || 'smoke' }}
 
-        run: |
-          echo "QA_USERNAME exists: ${{ secrets.QA_USERNAME != '' }}"
-          echo "QA_PASSWORD exists: ${{ secrets.QA_PASSWORD != '' }}"
-
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             npx playwright test --grep "@sanity"
 
