@@ -20,6 +20,7 @@ on:
           - dev
           - qa
           - staging
+        default: dev
 
       suite:
         description: "Choose test suite"
